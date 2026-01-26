@@ -3,7 +3,7 @@
  * Plugin Name: Syntax Highlight Nano
  * Plugin URI: https://wordpress.org/plugins/syntax-highlight-nano
  * Description: Adds modern syntax highlighting to the core/code block with highlight.js
- * Version: 1.0.4
+ * Version: 1.1.1
  * Author: Takashi Fujisaki
  * Author URI: https://yuiami.jp
  * License: GPL v2 or later
@@ -130,7 +130,7 @@ class Synano {
 		// エディター用のメインJavaScript（ブロックエディターの依存関係を含む）
 		wp_enqueue_script(
 			'synano-editor',
-			SYNANO_URL . 'dist/editor.js',
+			SYNANO_URL . 'build/editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-hooks' ),
 			SYNANO_VERSION,
 			true
@@ -145,7 +145,7 @@ class Synano {
 
 		wp_enqueue_style(
 			'synano-editor-extra',
-			SYNANO_URL . 'dist/editor.css',
+			SYNANO_URL . 'build/editor.css',
 			array(),
 			SYNANO_VERSION
 		);
@@ -198,9 +198,9 @@ class Synano {
 		// フロントエンド用のJavaScript（highlight.jsとプラグインを含む）
 		wp_enqueue_script(
 			'synano-frontend',
-			SYNANO_URL . 'dist/frontend-app.js',
+			SYNANO_URL . 'build/frontend-app.js',
 			array(),
-			SYNANO_VERSION . '.' . filemtime( SYNANO_PATH . 'dist/frontend-app.js' ),
+			SYNANO_VERSION . '.' . filemtime( SYNANO_PATH . 'build/frontend-app.js' ),
 			true
 		);
 
@@ -214,7 +214,7 @@ class Synano {
 		// フロントエンド用のスタイル（highlight.jsのスタイルとカスタムテーマを含む）
 		wp_enqueue_style(
 			'synano-frontend',
-			SYNANO_URL . 'dist/frontend.css',
+			SYNANO_URL . 'build/frontend.css',
 			array(),
 			SYNANO_VERSION
 		);
@@ -224,11 +224,11 @@ class Synano {
 		$theme           = $default_options['default_theme'];
 
 		// ローカルのテーマCSSファイルを読み込み
-		$theme_css_path = SYNANO_PATH . "dist/themes/{$theme}.css";
+		$theme_css_path = SYNANO_PATH . "build/themes/{$theme}.css";
 		if ( file_exists( $theme_css_path ) ) {
 			wp_enqueue_style(
 				'synano-theme',
-				SYNANO_URL . "dist/themes/{$theme}.css",
+				SYNANO_URL . "build/themes/{$theme}.css",
 				array( 'synano-frontend' ),
 				SYNANO_VERSION
 			);
