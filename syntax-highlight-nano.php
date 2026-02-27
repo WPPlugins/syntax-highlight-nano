@@ -3,7 +3,7 @@
  * Plugin Name: Syntax Highlight Nano
  * Plugin URI: https://wordpress.org/plugins/syntax-highlight-nano
  * Description: Adds modern syntax highlighting to the core/code block with highlight.js
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Takashi Fujisaki
  * Author URI: https://yuiami.jp
  * License: GPL v2 or later
@@ -151,7 +151,7 @@ class Synano {
 		);
 
 		// デフォルト設定をJavaScriptに渡す
-		$default_options = get_option( 'synano_options', $this->admin->get_default_options() );
+		$default_options = $this->admin->get_options();
 		wp_localize_script(
 			'synano-editor',
 			'synanoDefaults',
@@ -220,7 +220,7 @@ class Synano {
 		);
 
 		// 設定されたテーマのCSSを読み込み（ローカルファイルを使用）
-		$default_options = get_option( 'synano_options', $this->admin->get_default_options() );
+		$default_options = $this->admin->get_options();
 		$theme           = $default_options['default_theme'];
 
 		// ローカルのテーマCSSファイルを読み込み
@@ -287,7 +287,7 @@ class Synano {
 		$attrs = $block['attrs'] ?? array();
 
 		// デフォルト設定を取得
-		$default_options = get_option( 'synano_options', $this->admin->get_default_options() );
+		$default_options = $this->admin->get_options();
 
 		// カスタム属性を取得
 		$language = $attrs['language'] ?? $default_options['default_language']; // プログラミング言語
