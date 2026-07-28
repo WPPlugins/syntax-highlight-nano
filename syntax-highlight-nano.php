@@ -3,7 +3,7 @@
  * Plugin Name: Syntax Highlight Nano
  * Plugin URI: https://wordpress.org/plugins/syntax-highlight-nano
  * Description: Adds modern syntax highlighting to the core/code block with highlight.js
- * Version: 1.1.3
+ * Version: 1.1.4
  * Author: Takashi Fujisaki
  * Author URI: https://yuiami.jp
  * License: GPL v2 or later
@@ -41,6 +41,9 @@ define( 'SYNANO_URL', plugin_dir_url( __FILE__ ) );
 // 管理画面クラスを読み込み
 require_once SYNANO_PATH . 'includes/admin.php';
 
+/**
+ * プラグイン本体。アセットの登録とcodeブロックのレンダリングを担当する
+ */
 class Synano {
 	/**
 	 * プラグインのインスタンス（シングルトンパターン用）
@@ -93,7 +96,6 @@ class Synano {
 	 * - ブロックエディター用のアセット読み込み
 	 * - フロントエンド用のアセット読み込み
 	 * - コードブロックのレンダリング処理
-	 * - スクリプトタグにtype="module"属性を追加
 	 * - 管理画面の設定ページ
 	 */
 	private function init() {
@@ -106,9 +108,6 @@ class Synano {
 
 		// コードブロックのレンダリング処理をフィルターに登録
 		add_filter( 'render_block', array( $this, 'render_code_block' ), 10, 2 );
-
-		// スクリプトタグにtype="module"属性を追加するフィルターを登録
-		add_filter( 'script_loader_tag', array( $this, 'add_module_type_attribute' ), 10, 3 );
 
 		// 管理画面の設定ページを登録
 		add_action( 'admin_menu', array( $this->admin, 'add_admin_menu' ) );
@@ -127,12 +126,24 @@ class Synano {
 	 * エディター内でのコードブロックのプレビュー表示とスタイリングを行います。
 	 */
 	public function enqueue_editor_assets() {
+		// wp-scripts が生成する依存情報。JSXランタイム等の外部化された依存が入る
+		$asset = require SYNANO_PATH . 'build/editor.asset.php';
+
+		// wp.blockEditor などグローバル経由の利用は webpack が検出できないため、
+		// 生成された依存に手書きのリストをマージする
+		$dependencies = array_unique(
+			array_merge(
+				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-i18n', 'wp-hooks' ),
+				$asset['dependencies']
+			)
+		);
+
 		// エディター用のメインJavaScript（ブロックエディターの依存関係を含む）
 		wp_enqueue_script(
 			'synano-editor',
 			SYNANO_URL . 'build/editor.js',
-			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-hooks' ),
-			SYNANO_VERSION,
+			$dependencies,
+			$asset['version'],
 			true
 		);
 
@@ -195,12 +206,16 @@ class Synano {
 			return;
 		}
 
+		// wp-scripts が生成する依存情報。version はビルド内容のハッシュなので
+		// filemtime を使わなくてもキャッシュが正しく更新される
+		$asset = require SYNANO_PATH . 'build/frontend.asset.php';
+
 		// フロントエンド用のJavaScript（highlight.jsとプラグインを含む）
 		wp_enqueue_script(
 			'synano-frontend',
-			SYNANO_URL . 'build/frontend-app.js',
-			array(),
-			SYNANO_VERSION . '.' . filemtime( SYNANO_PATH . 'build/frontend-app.js' ),
+			SYNANO_URL . 'build/frontend.js',
+			$asset['dependencies'],
+			$asset['version'],
 			true
 		);
 
@@ -347,34 +362,6 @@ class Synano {
 		$output .= '</code></pre>';
 
 		return $output;
-	}
-
-	/**
-	 * スクリプトタグにtype="module"属性を追加する
-	 *
-	 * ES6モジュールとして動作するJavaScriptファイルに
-	 * type="module"属性を自動的に追加します。
-	 * これにより、モダンなJavaScriptのimport/export構文が使用できます。
-	 *
-	 * @param string $tag    スクリプトタグのHTML
-	 * @param string $handle スクリプトのハンドル名
-	 * @param string $src    スクリプトのソースURL
-	 * @return string 修正されたスクリプトタグ
-	 */
-	public function add_module_type_attribute( $tag, $handle, $src ) {
-		// モジュールとして読み込むべきスクリプトハンドルのリスト
-		$module_handles = array(
-			'synano-frontend',
-			'synano-editor',
-		);
-
-		// このスクリプトがモジュールスクリプトかどうかをチェック
-		if ( in_array( $handle, $module_handles, true ) ) {
-			// スクリプトタグにtype="module"属性を追加
-			$tag = str_replace( '<script ', '<script type="module" ', $tag );
-		}
-
-		return $tag;
 	}
 
 	/**
