@@ -2,9 +2,9 @@
 Contributors: ejointjp
 Tags: syntax highlighting, code block, gutenberg, highlight.js, code
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,7 @@ This plugin is built on top of **highlight.js**, ensuring accurate and performan
 * **Customizable header**: Optionally display a header above the code block with a filename or language name.
 * **Line numbers**: Toggle line numbers on or off to improve code readability.
 * **Copy to clipboard button**: A convenient button appears on hover, allowing users to copy the code with a single click.
+* **10 color themes**: Choose from light and dark themes including GitHub, Monokai, Solarized, and Catppuccin.
 * **Lightweight and performant**: Uses highlight.js for efficient, optimized syntax highlighting.
 * **WordPress best practices**: Built following WordPress development standards.
 
@@ -68,6 +69,10 @@ Yes. You can override the default styles by adding custom CSS to your theme's `s
 4. Block settings panel with language selection and customization options.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: Four color themes added: Solarized Light, Solarized Dark, Catppuccin Latte, and Catppuccin Mocha. Pick one under Settings > Syntax Highlight Nano.
+* Tested up to WordPress 7.1.
 
 = 1.1.6 =
 * Bug fix: Translations for the block editor and the settings screen were never applied on non-English sites, because the translation catalogs did not match the built scripts. Japanese now displays correctly.
@@ -138,6 +143,10 @@ This plugin does not collect any personal data. It does not set cookies or conne
 This plugin uses highlight.js (BSD 3‑Clause License).
 Copyright (c) 2006, Ivan Sagalaev
 https://github.com/highlightjs/highlight.js
+
+The Catppuccin themes are based on @catppuccin/highlightjs (MIT License).
+Copyright (c) 2021 Catppuccin
+https://github.com/catppuccin/highlightjs
 
 == Support ==
 
